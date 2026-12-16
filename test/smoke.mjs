@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
-const EXE = 'src-tauri/target/release/compuerta.exe', CDP = 9337, IMAGE = 'pgvector/pgvector:pg16';
+const EXE = process.env.SMOKE_EXE || 'src-tauri/target/release/compuerta.exe', CDP = 9337, IMAGE = 'pgvector/pgvector:pg16';
 const PW = { prod: "Pr0d#'x $y", dev: 'dev-secret-1', local: 'local-secret-1' };
 const PORT = { prod: 56451, dev: 56452, local: 56453 };
 const box = k => `compuerta-smoke-${k}`;

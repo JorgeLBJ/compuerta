@@ -1,6 +1,6 @@
 // Checks a built program without Docker: it opens, answers as an MCP server and, when there is a
 // local Postgres (PGPORT, PGUSER, PGPASSWORD), copies a database. Usage: node test/release.mjs <program>
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,5 +22,7 @@ if (PGPORT) { assert.match(await call('query', { sql: 'SELECT 41 + 1 AS n' }), /
 const gone = new Promise(r => p.once('exit', r)); p.stdin.end(); assert.equal(await gone, 0);
 
 const app = spawn(exe, [], { env, stdio: 'inherit' }); let code; app.once('exit', c => code = c);
-await wait(+process.env.KEEP_OPEN || 8000); assert.equal(code, undefined, 'the app closed by itself'); app.kill();
+await wait(+process.env.KEEP_OPEN || 8000); assert.equal(code, undefined, 'the app closed by itself');
+if (process.env.SCREEN) try { execFileSync('screencapture', ['-x', process.env.SCREEN]); } catch (e) { console.log('No screenshot:', e.message); }
+app.kill();
 console.log(`The program opens and answers${PGPORT ? ', and works with Postgres' : ''}`); process.exit(0);

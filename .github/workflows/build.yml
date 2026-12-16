@@ -36,7 +36,7 @@ jobs:
         run: node test/release.mjs src-tauri/target/release/compuerta.exe
       - name: Try the program with Postgres
         if: runner.os == 'macOS'
-        env: { PGPORT: '5432', PGUSER: tester, PGPASSWORD: only-for-this-run, KEEP_OPEN: '15000' }
+        env: { PGPORT: '5432', PGUSER: tester, PGPASSWORD: only-for-this-run, KEEP_OPEN: '15000', SCREEN: mac.png }
         run: |
           brew install postgresql@17 libpq
           brew services start postgresql@17
@@ -46,9 +46,7 @@ jobs:
           app=src-tauri/target/universal-apple-darwin/release/bundle/macos/Compuerta.app
           codesign --verify --deep --strict "$app"
           lipo -archs "$app/Contents/MacOS/compuerta"
-          (sleep 22; screencapture -x mac.png) &
           node test/release.mjs "$app/Contents/MacOS/compuerta"
-          wait || true
       - uses: actions/upload-artifact@v4
         if: always() && runner.os == 'macOS'
         with: { name: mac-screen, path: mac.png, if-no-files-found: ignore }

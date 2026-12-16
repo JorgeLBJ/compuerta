@@ -14,14 +14,24 @@ Las capturas usan datos inventados.
 
 ## Instalar
 
-Necesitas `pg_dump`, `pg_restore` y `psql`, en la misma versión principal que tu servidor más nuevo o en una posterior. La app los busca sola; si no los encuentra, te deja elegir la carpeta.
+**1. Descarga Compuerta** desde la [última versión](https://github.com/JorgeLBJ/compuerta/releases/latest):
 
-| Sistema | Herramientas de Postgres | Compuerta |
-| --- | --- | --- |
-| Windows | [Instalador de PostgreSQL](https://www.postgresql.org/download/windows/); bastan las *Command Line Tools* | `Compuerta_0.1.0_x64-setup.exe` |
-| macOS | `brew install libpq` | Compílala en el Mac con `npm run build` |
+| Sistema | Archivo |
+| --- | --- |
+| Windows 10 u 11 | `Compuerta_…_x64-setup.exe` |
+| macOS, Apple Silicon o Intel | `Compuerta_…_universal.dmg` |
 
-El instalador se crea con `npm run build` y queda en `src-tauri/target/release/bundle/`. No está firmado, así que Windows puede mostrar un aviso la primera vez. **La versión de macOS todavía no se ha probado.**
+**2. Instala las herramientas de Postgres** si no las tienes. Compuerta usa `pg_dump`, `pg_restore` y `psql`, en la misma versión principal que tu servidor más nuevo o en una posterior. Las busca sola; si no las encuentra, te deja elegir la carpeta.
+
+- **Windows:** [instalador de PostgreSQL](https://www.postgresql.org/download/windows/); bastan las *Command Line Tools*.
+- **macOS:** `brew install libpq`
+
+**3. Permite que se abra la primera vez.** Los instaladores no están firmados, así que el sistema avisa:
+
+- **Windows:** **Más información** y luego **Ejecutar de todas formas**.
+- **macOS:** arrastra la app a Aplicaciones e intenta abrirla. Después ve a **Ajustes del Sistema → Privacidad y seguridad** y pulsa **Abrir de todos modos**.
+
+La versión de macOS se compila y se prueba de forma automática, pero se ha usado menos que la de Windows.
 
 ## Primeros pasos
 
