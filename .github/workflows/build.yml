@@ -1,0 +1,72 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, args: '' }
+          - { os: macos-latest, args: '--target universal-apple-darwin' }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm test
+      - run: npm run build -- ${{ matrix.args }}
+
+      - name: Try the program
+        if: runner.os == 'Windows'
+        run: node test/release.mjs src-tauri/target/release/compuerta.exe
+      - name: Try the program with Postgres
+        if: runner.os == 'macOS'
+        env: { PGPORT: '5432', PGUSER: tester, PGPASSWORD: only-for-this-run, KEEP_OPEN: '15000' }
+        run: |
+          brew install postgresql@17 libpq
+          brew services start postgresql@17
+          bin="$(brew --prefix postgresql@17)/bin"
+          for i in $(seq 30); do "$bin/pg_isready" && break; sleep 1; done
+          env -u PGUSER -u PGPASSWORD "$bin/psql" -d postgres -c "CREATE ROLE tester SUPERUSER LOGIN PASSWORD 'only-for-this-run'"
+          app=src-tauri/target/universal-apple-darwin/release/bundle/macos/Compuerta.app
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/compuerta"
+          (sleep 22; screencapture -x mac.png) &
+          node test/release.mjs "$app/Contents/MacOS/compuerta"
+          wait || true
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'macOS'
+        with: { name: mac-screen, path: mac.png, if-no-files-found: ignore }
+
+      - run: mkdir out && find src-tauri/target -path '*bundle*' \( -name '*-setup.exe' -o -name '*.dmg' \) -exec cp {} out/ \; && ls -l out
+      - uses: actions/upload-artifact@v4
+        with: { name: 'installer-${{ runner.os }}', path: out/*, if-no-files-found: error }
+
+  # Leaves a draft: a person publishes it after trying the installers.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'installer-*', path: out, merge-multiple: true }
+      - run: cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - run: gh release create "$TAG" out/* --draft --title "Compuerta ${TAG#v}" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}', TAG: '${{ github.ref_name }}' }
