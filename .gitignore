@@ -1,0 +1,9 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+*.dump
+*.dump.partial
+*.env
+.env*
+.codegraph/
+.playwright-mcp/

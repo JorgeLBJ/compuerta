@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compuerta</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="window">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form method="dialog" id="dlgF">
+    <h3 id="dlgT"></h3><div id="dlgB"></div>
+    <div class="acts"><button type="button" class="btn" id="dlgNo"></button><button class="btn pri" id="dlgOk"></button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

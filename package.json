@@ -1,0 +1,20 @@
+{
+  "name": "compuerta",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "node --test test/*.test.js && cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:pg": "cargo test --manifest-path src-tauri/Cargo.toml --test postgres -- --ignored --test-threads=1",
+    "test:mcp": "cargo build --manifest-path src-tauri/Cargo.toml && node test/agents.mjs",
+    "smoke": "node test/smoke.mjs",
+    "shots": "node docs/shots.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "playwright-core": "^1.66.0"
+  }
+}
